@@ -10,8 +10,9 @@ wheels/
 .venv
 .langflow
 
+# Project-specific ignores
 .env
-.db-shm
-.db-wal
-.faiss
-.pkl
+*.db-shm
+*.db-wal
+*.faiss
+*.pkl

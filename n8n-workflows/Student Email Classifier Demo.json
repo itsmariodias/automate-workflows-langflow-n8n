@@ -1,0 +1,923 @@
+{
+  "name": "Student Email Classifier Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "sender": "sample"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "144cc6d8-4f04-4dff-b2ac-587c9f3b6678",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xRMOU3dyVSIL7CIk",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output[0].content[0].text }}",
+                    "rightValue": "request",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9209cc98-78c5-4b47-8c6b-6542738c8f2e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Request"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "412623c9-69f7-4659-86cf-66479e6da446",
+                    "leftValue": "={{ $json.output[0].content[0].text }}",
+                    "rightValue": "query",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Query"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "181776fa-694c-43a3-ad93-1e88c42c0b70",
+                    "leftValue": "={{ $json.output[0].content[0].text }}",
+                    "rightValue": "submission",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Submission"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        560,
+        0
+      ],
+      "id": "dc0cf109-832a-4210-be99-172e13c0d7d0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "action": "generate"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "630cc98f-d85d-4586-a4b2-39b798775d6d",
+      "name": "Generate UUID"
+    },
+    {
+      "parameters": {
+        "action": "generate"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        48
+      ],
+      "id": "01e84e35-6f22-4842-aa6d-d2da1316c83a",
+      "name": "Generate UUID1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Based on the given request emailed by a student, generate a short summary detailing the request and provide recommendations for the teacher to refer to for servicing the request. Format your answer in plain English with no bold/italics/stylization.\n\nSubject: {{ $('Gmail Trigger').item.json.subject }}\n\nBody:\n{{ $('Gmail Trigger').item.json.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        -96
+      ],
+      "id": "1dd9c080-157d-402c-a8f3-eb3e50bfca12",
+      "name": "Generate short summary",
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "44m8W7PvLu54g29n",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1sveoXYZsvtM6xSkGinbyK_5TM7P9MFqHH0f3_p5YNwk",
+          "mode": "list",
+          "cachedResultName": "Student Requests",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sveoXYZsvtM6xSkGinbyK_5TM7P9MFqHH0f3_p5YNwk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sveoXYZsvtM6xSkGinbyK_5TM7P9MFqHH0f3_p5YNwk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Generate UUID').item.json.data }}",
+            "received_at": "={{ DateTime.now().format('yyyy-MM-dd HH:mm:ss') }}",
+            "student_name": "={{ $('Gmail Trigger').item.json.from.value[0].name }}",
+            "student_email": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+            "subject": "={{ $('Gmail Trigger').item.json.subject }}",
+            "body": "={{ $('Gmail Trigger').item.json.text }}",
+            "summary": "={{ $json.output[0].content[0].text }}",
+            "status": "OPEN"
+          },
+          "matchingColumns": [
+            "request_id"
+          ],
+          "schema": [
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "student_email",
+              "displayName": "student_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1776,
+        -96
+      ],
+      "id": "3e894a5f-cf7c-416a-91f6-a635fcb0b1ab",
+      "name": "Append row in Student Requests sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t4XqMH5wEDfpigd2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sample@email.com",
+        "subject": "=New Student Request Created -  {{ $('Generate UUID').item.json.data }}",
+        "emailType": "text",
+        "message": "=Hi Teacher,\n\nA student has raised a new request. Kindly open the below link to view the request and surrounding information.\n\nLink: https://docs.google.com/spreadsheets/d/1sveoXYZsvtM6xSkGinbyK_5TM7P9MFqHH0f3_p5YNwk/edit?usp=sharing\n\nRegards,\nStudent Support System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1984,
+        -96
+      ],
+      "id": "ac58f4b2-df0a-44e1-b8b6-474e849851d3",
+      "name": "Send a message to Teacher",
+      "webhookId": "b0fa79c1-8655-4448-88d3-d0f91c95187b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xRMOU3dyVSIL7CIk",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Gmail Trigger').item.json.from.value[0].name }},\n\nThank you for your request. I’ve logged it under the ID: {{ $json.data }}.  \nYour teacher will review it and get back to you soon.  \n\nBest regards,\nStudent Support System",
+        "options": {
+          "appendAttribution": true,
+          "replyToSenderOnly": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        -96
+      ],
+      "id": "2bad8563-ec4b-4d58-9b95-551688ab8a7c",
+      "name": "Reply back to Student",
+      "webhookId": "36d08910-de15-4314-a5a4-4b327d6f507d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xRMOU3dyVSIL7CIk",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZKsYYO_-8uAJtGDd9MVNJV-u60UURXDBuwU_g9-xBlE",
+          "mode": "list",
+          "cachedResultName": "Student Queries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZKsYYO_-8uAJtGDd9MVNJV-u60UURXDBuwU_g9-xBlE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZKsYYO_-8uAJtGDd9MVNJV-u60UURXDBuwU_g9-xBlE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query_id": "={{ $json.data }}",
+            "student_name": "={{ $('Gmail Trigger').item.json.from.value[0].name }}",
+            "student_email": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+            "subject": "={{ $('Gmail Trigger').item.json.subject }}",
+            "status": "OPEN",
+            "received_at": "={{ DateTime.now().format('yyyy-MM-dd HH:mm:ss') }}",
+            "body": "={{ $('Gmail Trigger').item.json.text }}"
+          },
+          "matchingColumns": [
+            "query_id"
+          ],
+          "schema": [
+            {
+              "id": "query_id",
+              "displayName": "query_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "student_email",
+              "displayName": "student_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1392,
+        48
+      ],
+      "id": "03d5d1eb-0500-45f1-ba30-f374c2a18386",
+      "name": "Append row in Student Queries sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t4XqMH5wEDfpigd2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an expert email classifier. Classify the below email based on its contents into one of the below categories. Only output the category and nothing else.\n\nCategories:\n- \"request\"\n- \"submission\"\n- \"query\""
+            },
+            {
+              "content": "=Subject: {{ $json.subject }}\n\nBody: \n{{ $json.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e506e63c-d2ba-4466-8b49-1f063611fba5",
+      "name": "Classify email",
+      "credentials": {
+        "openAiApi": {
+          "id": "44m8W7PvLu54g29n",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7280faa4-fb59-456e-920c-9b2846a9e087",
+              "leftValue": "={{ $('Gmail Trigger').item.binary }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        240
+      ],
+      "id": "9b9a950e-9cc1-452d-9323-1b0d816bc2aa",
+      "name": "If email has attachments"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Gmail Trigger').item.json.from.value[0].name }}\n\nThanks for your email. Unfortunately there is no attachment in your email that can be uploaded as a submission. Please resend the email with the attachment.\n\nThanks and Regards,\nStudent Support System",
+        "options": {
+          "appendAttribution": true,
+          "replyToSenderOnly": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1232,
+        336
+      ],
+      "id": "57cb6bb1-dca1-418b-ad91-c8547eccea17",
+      "name": "Reply to email that attachment is not available",
+      "webhookId": "62dcaf58-d6fb-4df0-9510-306146df2844",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xRMOU3dyVSIL7CIk",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "={{ $(\"Gmail Trigger\").item.binary['attachment_0'] }}",
+        "name": "={{ $(\"Gmail Trigger\").item.binary['attachment_0']['fileName'] }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xyUPzgcC-b_WMAyaQ7w3iYVzuBHdtAHo",
+          "mode": "list",
+          "cachedResultName": "Student Submissions",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xyUPzgcC-b_WMAyaQ7w3iYVzuBHdtAHo"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1280,
+        192
+      ],
+      "id": "ab68ebe6-2f62-495b-9836-7ba7b1dfc7e3",
+      "name": "Upload file",
+      "retryOnFail": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0VkR0tCLAQLlxOpb",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "168XFTycxvdqv44DazXrKb53oMYtCICCcTVLoRDQD4E8",
+          "mode": "list",
+          "cachedResultName": "Student Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/168XFTycxvdqv44DazXrKb53oMYtCICCcTVLoRDQD4E8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "DBMS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/168XFTycxvdqv44DazXrKb53oMYtCICCcTVLoRDQD4E8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_email": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+            "file_url": "={{ $json.webContentLink }}",
+            "file_name": "={{ $json.name }}",
+            "status": "SUBMITTED"
+          },
+          "matchingColumns": [
+            "student_email"
+          ],
+          "schema": [
+            {
+              "id": "assignment_name",
+              "displayName": "assignment_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "student_email",
+              "displayName": "student_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_url",
+              "displayName": "file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1488,
+        192
+      ],
+      "id": "d7bab0e8-855b-451f-ae8d-3a9974ec11d9",
+      "name": "Update row in Student Submissions Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t4XqMH5wEDfpigd2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Gmail Trigger').item.json.from.value[0].name }},\n\nThanks for your submission. It has been achknowledged and updated in the database. The teacher will review the submission and grade it shortly.\n\nRegards,\nStudent Support System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1696,
+        192
+      ],
+      "id": "2bcd8925-f700-46f2-9f16-3bdad2e572fb",
+      "name": "Reply to Student",
+      "webhookId": "761acafa-23e0-41be-b69c-6dc03f639d2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xRMOU3dyVSIL7CIk",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Classify email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Generate UUID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate UUID1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If email has attachments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate UUID": {
+      "main": [
+        [
+          {
+            "node": "Reply back to Student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate UUID1": {
+      "main": [
+        [
+          {
+            "node": "Append row in Student Queries sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate short summary": {
+      "main": [
+        [
+          {
+            "node": "Append row in Student Requests sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in Student Requests sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message to Teacher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply back to Student": {
+      "main": [
+        [
+          {
+            "node": "Generate short summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify email": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If email has attachments": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to email that attachment is not available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Update row in Student Submissions Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in Student Submissions Sheet": {
+      "main": [
+        [
+          {
+            "node": "Reply to Student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d91a37f8-8bc8-4fca-ad88-4354839e1bed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "862f0e5dcc4b5b656103214d4f0d1d4d4d4aaa9782d50551125c3d6bb304813f"
+  },
+  "id": "yFKaHZlZesucMSVX",
+  "tags": []
+}

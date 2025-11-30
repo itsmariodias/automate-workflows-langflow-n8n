@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch n8n",
+            "program": "n8n",
+            "request": "launch",
+            "runtimeExecutable": "npx",
+            "type": "node"
+        },
+        {
+            "name": "Launch LangFlow",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "langflow",
+            "args": [
+                "run"
+            ],
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

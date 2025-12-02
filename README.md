@@ -1,4 +1,4 @@
-# automate-workflows-langflow-n8n
+# Automate Workflows with n8n and LangFlow
 
 This repository provides a demo of developing automated workflows using n8n and LangFlow as well as integrating LangFlow flows into n8n workflows. It includes a `pyproject.toml` for dependency management (used with the `uv` package manager) and example workflow JSON files you can import into the LangFlow and n8n UIs.
 
